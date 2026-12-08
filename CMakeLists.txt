@@ -111,9 +111,11 @@ if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
     )
 endif()
 
+set(KDCHART_COMPILE_OPTIONS "")
+set(KDCHART_LINK_OPTIONS "")
 if(${PROJECT_NAME}_ENABLE_SANITIZERS)
-    add_compile_options(-fsanitize=address)
-    add_link_options(-fsanitize=address)
+    list(APPEND KDCHART_COMPILE_OPTIONS -fsanitize=address)
+    list(APPEND KDCHART_LINK_OPTIONS -fsanitize=address)
 endif()
 
 if(${PROJECT_NAME}_QT6)
@@ -160,30 +162,59 @@ set(CMAKE_VISIBILITY_INLINES_HIDDEN 1)
 
 include(KDCompilerFlags)
 
-add_definitions(
-    -DQT_NO_CAST_TO_ASCII
-    -DQT_NO_CAST_FROM_ASCII
-    -DQBA_NO_CAST_TO_VOID
-    -DQBA_NO_CAST_TO_ASCII
-    -DQT_NO_STL
+set(KDCHART_COMPILE_DEFINITIONS
+    ${KD_COMPILE_DEFINITIONS}
+    QT_NO_CAST_TO_ASCII
+    QT_NO_CAST_FROM_ASCII
+    QBA_NO_CAST_TO_VOID
+    QBA_NO_CAST_TO_ASCII
+    QT_NO_STL
+    QT_FATAL_ASSERT
 )
-add_definitions(-DUSE_EXCEPTIONS -DQT_FATAL_ASSERT)
 if(MSVC)
-    add_definitions(-D_SCL_SECURE_NO_WARNINGS)
-endif()
-if(CMAKE_BUILD_TYPE MATCHES "Release")
-    add_definitions(-DNDEBUG)
-endif()
-if(${CMAKE_SYSTEM_NAME} MATCHES "SunOS")
-    add_definitions(-DSUN7)
+    list(APPEND KDCHART_COMPILE_DEFINITIONS _SCL_SECURE_NO_WARNINGS)
 endif()
 
 #  NOMINMAX avoids conflicting definitions of min and max
 #  _USE_MATH_DEFINES makes M_PI defined
 if(MSVC)
-    add_definitions(-DNOMINMAX -D_USE_MATH_DEFINES)
+    list(APPEND KDCHART_COMPILE_DEFINITIONS NOMINMAX _USE_MATH_DEFINES)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /GR /EHsc /wd4251")
 endif()
+
+# Applies KDCHART_COMPILE_DEFINITIONS, KDCHART_COMPILE_OPTIONS and KDCHART_LINK_OPTIONS,
+# as set in the calling directory.
+# For this repository's own targets; these settings never reach applications.
+function(kdchart_apply_compile_settings target)
+    target_compile_definitions(${target} PRIVATE ${KDCHART_COMPILE_DEFINITIONS})
+    target_compile_options(${target} PRIVATE ${KDCHART_COMPILE_OPTIONS})
+    if(KDCHART_LINK_OPTIONS) # target_link_options() needs CMake 3.13
+        target_link_options(${target} PRIVATE ${KDCHART_LINK_OPTIONS})
+    endif()
+endfunction()
+
+# Calls kdchart_apply_compile_settings() on every compiled target in the subdirectories of the calling directory.
+function(kdchart_apply_compile_settings_to_subdirectories)
+    get_property(
+        subdirs
+        DIRECTORY
+        PROPERTY SUBDIRECTORIES
+    )
+    foreach(subdir ${subdirs})
+        get_property(
+            targets
+            DIRECTORY ${subdir}
+            PROPERTY BUILDSYSTEM_TARGETS
+        )
+        foreach(target ${targets})
+            get_target_property(type ${target} TYPE)
+            # Custom and interface targets compile nothing
+            if(type MATCHES "^(EXECUTABLE|STATIC_LIBRARY|SHARED_LIBRARY|MODULE_LIBRARY|OBJECT_LIBRARY)$")
+                kdchart_apply_compile_settings(${target})
+            endif()
+        endforeach()
+    endforeach()
+endfunction()
 
 if(${PROJECT_NAME}_STATIC)
     set(${PROJECT_NAME}_LIBRARY_MODE "STATIC")
@@ -284,6 +315,7 @@ if(${PROJECT_NAME}_TESTS OR ${PROJECT_NAME}_EXAMPLES)
     add_library(testtools ${KDChart_LIBRARY_MODE} examples/tools/TableModel.cpp)
 
     target_link_libraries(testtools ${QT_LIBRARIES})
+    kdchart_apply_compile_settings(testtools)
     target_compile_definitions(testtools PRIVATE KDCHART_BUILD_TESTTOOLS_LIB)
 
     if(NOT ${PROJECT_NAME}_STATIC)

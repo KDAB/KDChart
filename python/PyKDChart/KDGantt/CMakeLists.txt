@@ -85,3 +85,4 @@ create_python_bindings(
     "${PyKDGantt_DEPENDS}"
     ${BINDING_OUTPUT_DIR}
 )
+kdchart_apply_compile_settings(PyKDGantt)

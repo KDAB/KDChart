@@ -66,7 +66,6 @@ set(GENERATOR_EXTRA_FLAGS
 # But the ugly workaround in Python is replaced by a shiboken change.
 if(WIN32 OR DEFINED AVOID_PROTECTED_HACK)
     set(GENERATOR_EXTRA_FLAGS ${GENERATOR_EXTRA_FLAGS} --avoid-protected-hack)
-    add_definitions(-DAVOID_PROTECTED_HACK)
 endif()
 
 # Replace all semicolons in a string with this platform's path separator
@@ -159,6 +158,9 @@ macro(
 
     target_link_libraries(${TARGET_NAME} ${targetLinkLibraries} PySide6::pyside6 Shiboken6::libshiboken)
     target_compile_definitions(${TARGET_NAME} PRIVATE Py_LIMITED_API=0x03050000)
+    if(WIN32 OR DEFINED AVOID_PROTECTED_HACK)
+        target_compile_definitions(${TARGET_NAME} PRIVATE AVOID_PROTECTED_HACK)
+    endif()
     if(APPLE)
         set_property(
             TARGET ${TARGET_NAME}

@@ -50,16 +50,19 @@ if(MSVC)
     set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} /Zc:__cplusplus") #for an accurate __cplusplus macro
 endif()
 
+# Compile definitions for the project's targets to use
+set(KD_COMPILE_DEFINITIONS)
 if(WIN32)
-    add_definitions(-DUNICODE -D_UNICODE -D_USING_V110_SDK71_=1)
+    # UNICODE and _UNICODE are only needed with Qt 5: Qt 6 targets already pass them to their users
+    list(APPEND KD_COMPILE_DEFINITIONS UNICODE _UNICODE)
 endif()
 
 if(QNXNTO)
-    add_definitions(-D_QNX_SOURCE)
+    list(APPEND KD_COMPILE_DEFINITIONS _QNX_SOURCE)
 endif()
 
 if(CYGWIN)
-    add_definitions(-D_GNU_SOURCE)
+    list(APPEND KD_COMPILE_DEFINITIONS _GNU_SOURCE)
 endif()
 
 if((CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND NOT APPLE)

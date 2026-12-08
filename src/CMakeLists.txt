@@ -5,8 +5,6 @@
 # SPDX-License-Identifier: MIT
 #
 
-add_definitions(-DQT_NO_KEYWORDS -DQT_NO_CAST_FROM_BYTEARRAY -DQT_NO_SIGNALS_SLOTS_KEYWORDS)
-
 set(FORMS KDChart/KDChartDatasetSelector.ui)
 set(RESOURCES KDChart/KDAB_kdchart_LeveyJennings_resources.qrc)
 
@@ -470,6 +468,8 @@ endif()
 target_link_libraries(
     kdchart ${QT_LIBRARIES}
 )
+kdchart_apply_compile_settings(kdchart)
+target_compile_definitions(kdchart PRIVATE QT_NO_KEYWORDS QT_NO_CAST_FROM_BYTEARRAY QT_NO_SIGNALS_SLOTS_KEYWORDS)
 if(${CMAKE_SYSTEM_NAME} MATCHES "Linux" AND HAVE_LD_VERSION_SCRIPT)
     set_target_properties(
         kdchart PROPERTIES LINK_FLAGS "-Wl,--version-script,\"${CMAKE_CURRENT_SOURCE_DIR}/libkdchart.map\""

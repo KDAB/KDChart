@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: MIT
 #
 
-remove_definitions(-DQT_NO_CAST_FROM_ASCII)
+list(REMOVE_ITEM KDCHART_COMPILE_DEFINITIONS QT_NO_CAST_FROM_ASCII)
 
 # Tests
 add_subdirectory(AttributesModel)
@@ -27,3 +27,5 @@ add_subdirectory(PolarPlanes)
 add_subdirectory(QLayout)
 add_subdirectory(RelativePosition)
 add_subdirectory(WidgetElementOwnership)
+
+kdchart_apply_compile_settings_to_subdirectories()
