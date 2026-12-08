@@ -82,6 +82,12 @@ jobs:
           sudo apt update -qq
           echo ${{ join(matrix.config.apt_pgks, ' ') }} | xargs sudo apt install -y
 
+      - name: Setup Python for the bindings
+        if: ${{ matrix.config.pip_pgks }}
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+
       - name: Install Python dependencies (${{ join(matrix.config.pip_pgks, ' ') }})
         if: ${{ matrix.config.pip_pgks }}
         run: echo ${{ join(matrix.config.pip_pgks, ' ') }} | xargs pip install
@@ -113,6 +119,7 @@ jobs:
           -DKDChart_DOCS=${{ matrix.build_type == 'Debug' && runner.os == 'Linux' }}
           -DKDChart_PYTHON_BINDINGS=${{ matrix.config.pip_pgks }}
           -DPython3_FIND_VIRTUALENV=ONLY
+          -DPython3_FIND_STRATEGY=LOCATION
 
       - name: Build Project
         run: cmake --build ./build
