@@ -5,7 +5,7 @@
 # SPDX-License-Identifier: MIT
 #
 
-remove_definitions(-DQT_NO_CAST_FROM_ASCII)
+list(REMOVE_ITEM KDCHART_COMPILE_DEFINITIONS QT_NO_CAST_FROM_ASCII)
 
 # Examples
 add_subdirectory(Axis/Chart)
@@ -73,3 +73,5 @@ add_subdirectory(Widget/Parameters)
 add_subdirectory(Widget/Simple)
 add_subdirectory(Zoom/Keyboard)
 add_subdirectory(Zoom/ScrollBars)
+
+kdchart_apply_compile_settings_to_subdirectories()
