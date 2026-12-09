@@ -104,7 +104,7 @@ jobs:
         uses: turtlesec-no/get-ninja@main
 
       - name: Make sure MSVC is found when Ninja generator is in use
-        uses: ilammy/msvc-dev-cmd@v1
+        uses: KDABLabs/msvc-dev-cmd-action@v3
 
       - name: Configure project
         run: >
